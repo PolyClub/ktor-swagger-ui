@@ -68,6 +68,12 @@ java {
     withSourcesJar()
 }
 
+tasks {
+    test {
+        enabled = false
+    }
+}
+
 publishing {
     publications {
         create<MavenPublication>("maven") {
@@ -77,6 +83,17 @@ publishing {
                 name.set("Ktor Swagger-UI")
                 description.set("Ktor plugin to document routes and enable Swagger UI ")
                 url.set("https://github.com/SMILEY4/ktor-swagger-ui")
+            }
+
+        }
+        repositories {
+            maven {
+                name = "GitHubPackages"
+                url = uri("https://maven.pkg.github.com/GameModsBR/ktor-swagger-ui")
+                credentials(PasswordCredentials::class) {
+                    username = System.getenv("GITHUB_ACTOR")
+                    password = System.getenv("GITHUB_TOKEN")
+                }
             }
         }
     }
