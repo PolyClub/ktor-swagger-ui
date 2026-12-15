@@ -108,7 +108,16 @@ class OApiContentBuilder {
 
     private fun buildSchemaFromType(type: CapturedType?, components: ComponentsContext, config: SwaggerUIPluginConfig): Schema<Any>? {
         return type
-            ?.let { schemaBuilder.build(it, components, config) }
+            ?.let {
+                if (it.kType?.classifier == java.io.File::class) {
+                    Schema<Any>().apply {
+                        this.type = "string"
+                        format = "binary"
+                    }
+                } else {
+                    schemaBuilder.build(it, components, config)
+                }
+            }
             ?.let { prepareForXml(type, it) }
     }
 

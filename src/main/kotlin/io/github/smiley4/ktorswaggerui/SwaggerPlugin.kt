@@ -5,6 +5,7 @@ import io.ktor.server.application.*
 import io.ktor.server.application.hooks.*
 import io.ktor.server.webjars.*
 import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.descriptors.serialDescriptor
 import kotlin.reflect.KType
 import kotlin.reflect.typeOf
@@ -34,9 +35,10 @@ val SwaggerUI = createApplicationPlugin(name = "SwaggerUI", createConfiguration 
 }
 
 data class CapturedType(val kType: KType?, val descriptor: SerialDescriptor?) {
+    @OptIn(ExperimentalSerializationApi::class)
     fun parameter(index: Int): CapturedType {
         val paramKType = kType?.arguments?.get(index)?.type
-        val paramDescriptor = kType?.let(::serialDescriptor)
+        val paramDescriptor = descriptor?.getElementDescriptor(index)
         return CapturedType(paramKType, paramDescriptor)
     }
 }
