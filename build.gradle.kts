@@ -10,6 +10,7 @@ group = "com.github.GameModsBR"
 version = "develop-SNAPSHOT"
 
 repositories {
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
 }
 
@@ -86,14 +87,18 @@ publishing {
             }
 
         }
-        repositories {
-            maven {
-                name = "GitHubPackages"
-                url = uri("https://maven.pkg.github.com/GameModsBR/ktor-swagger-ui")
-                credentials(PasswordCredentials::class) {
-                    username = System.getenv("GITHUB_ACTOR")
-                    password = System.getenv("GITHUB_TOKEN")
-                }
+    }
+    repositories {
+        maven {
+            name = "PolyClubNexus"
+            val snapshot = project.version.toString().endsWith("-SNAPSHOT")
+            val endpoint = if (snapshot) "NEXUS_SNAPSHOT" else "NEXUS_RELEASE"
+            val property = if (snapshot) "gameModsNexusSnapshotUrl" else "gameModsNexusReleaseUrl"
+            val target = System.getenv(endpoint) ?: project.findProperty(property)
+            if (target != null) url = uri(target)
+            credentials {
+                username = System.getenv("NEXUS_USER") ?: project.findProperty("gameModsNexusUser") as String?
+                password = System.getenv("NEXUS_PASSWORD") ?: project.findProperty("gameModsNexusPassword") as String?
             }
         }
     }
