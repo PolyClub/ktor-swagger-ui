@@ -58,6 +58,9 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    if (providers.gradleProperty("prIntegrationTests").isPresent) {
+        include("**/ApplicationTests.class")
+    }
 }
 
 tasks.withType<KotlinCompile> {
