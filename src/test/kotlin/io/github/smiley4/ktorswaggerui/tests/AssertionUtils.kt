@@ -228,7 +228,7 @@ infix fun Info.shouldBeInfo(expected: Info?) {
 }
 
 
-infix fun Schema<*>.shouldBeSchema(expectedBuilder: Schema<*>.() -> Unit) {
+infix fun Schema<*>.shouldBeSchema(expectedBuilder: Schema<Any>.() -> Unit) {
     this shouldBeSchema Schema<Any>().apply(expectedBuilder)
 }
 

@@ -13,6 +13,8 @@ class JsonSchemaGenerationTests : StringSpec({
     "generate schema for a simple enum" {
         getOApiSchemaBuilder().build(captureType<SimpleEnum>(), ComponentsContext.NOOP, SwaggerUIPluginConfig()) shouldBeSchema {
             type = "string"
+            description = SimpleEnum::class.qualifiedName
+            nullable = false
             enum = SimpleEnum.values().map { it.name }
         }
     }

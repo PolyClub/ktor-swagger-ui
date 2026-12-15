@@ -15,8 +15,12 @@ class OApiPathsBuilder(private val routeCollector: RouteCollector) {
     private val logger = KotlinLogging.logger {}
 
     fun build(config: SwaggerUIPluginConfig, application: Application, components: ComponentsContext): Paths {
+        return build(config, routeCollector.collectRoutes(application), components)
+    }
+
+    internal fun build(config: SwaggerUIPluginConfig, routes: Sequence<RouteMeta>, components: ComponentsContext): Paths {
         return Paths().apply {
-            routeCollector.collectRoutes(application)
+            routes
                 .filter { removeLeadingSlash(it.path) != removeLeadingSlash(config.getSwaggerUI().swaggerUrl) }
                 .filter { removeLeadingSlash(it.path) != removeLeadingSlash("${config.getSwaggerUI().swaggerUrl}/api.json") }
                 .filter { removeLeadingSlash(it.path) != removeLeadingSlash("${config.getSwaggerUI().swaggerUrl}/{filename}") }

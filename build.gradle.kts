@@ -10,58 +10,55 @@ group = "com.github.GameModsBR"
 version = "develop-SNAPSHOT"
 
 repositories {
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
 }
 
 dependencies {
 
-    val ktorVersion = "2.3.1"
-    implementation(kotlin("reflect"))
-    implementation("io.ktor:ktor-server-core-jvm:$ktorVersion")
-    implementation("io.ktor:ktor-server-webjars:$ktorVersion")
-    implementation("io.ktor:ktor-server-auth:$ktorVersion")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.1")
-    testImplementation("io.ktor:ktor-server-netty-jvm:$ktorVersion")
-    testImplementation("io.ktor:ktor-server-content-negotiation:$ktorVersion")
-    testImplementation("io.ktor:ktor-serialization-jackson:$ktorVersion")
-    testImplementation("io.ktor:ktor-server-auth:$ktorVersion")
-    testImplementation("io.ktor:ktor-server-call-logging:$ktorVersion")
-    testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
+    implementation(libs.kotlin.reflect)
+    implementation(libs.ktor.server.core.jvm)
+    implementation(libs.ktor.server.webjars)
+    implementation(libs.ktor.server.auth)
+    implementation(libs.kotlinx.serialization.json)
+    testImplementation(libs.ktor.server.netty.jvm)
+    testImplementation(libs.ktor.server.content.negotiation)
+    testImplementation(libs.ktor.serialization.jackson)
+    testImplementation(libs.ktor.server.auth)
+    testImplementation(libs.ktor.server.call.logging)
+    testImplementation(libs.ktor.server.test.host)
 
-    val swaggerUiVersion = "4.15.0" // this version must match the version declared in the code (SwaggerPlugin#SWAGGER_UI_WEBJARS_VERSION)
-    implementation("org.webjars:swagger-ui:$swaggerUiVersion")
+    implementation(libs.swagger.ui)
+    implementation(libs.swagger.parser)
 
-    val swaggerParserVersion = "2.1.8"
-    implementation("io.swagger.parser.v3:swagger-parser:$swaggerParserVersion")
+    implementation(libs.jsonschema.generator)
+    implementation(libs.jsonschema.module.jackson)
 
-    val jsonSchemaGeneratorVersion = "4.28.0"
-    implementation("com.github.victools:jsonschema-generator:$jsonSchemaGeneratorVersion")
-    implementation("com.github.victools:jsonschema-module-jackson:$jsonSchemaGeneratorVersion")
+    implementation(libs.kotlin.logging.jvm)
 
-    val kotlinLoggingVersion = "2.1.23"
-    implementation("io.github.microutils:kotlin-logging-jvm:$kotlinLoggingVersion")
+    testImplementation(libs.logback.classic)
 
-    val logbackVersion = "1.2.11"
-    testImplementation("ch.qos.logback:logback-classic:$logbackVersion")
+    testImplementation(libs.kotest.runner.junit5)
+    testImplementation(libs.kotest.assertions.core)
 
-    val versionMockk = "1.12.7"
-    testImplementation("io.mockk:mockk:$versionMockk")
-
-    val versionKotest = "5.4.2"
-    testImplementation("io.kotest:kotest-runner-junit5:$versionKotest")
-    testImplementation("io.kotest:kotest-assertions-core:$versionKotest")
-
-    val versionKotlinTest = "1.7.21"
-    testImplementation("org.jetbrains.kotlin:kotlin-test:$versionKotlinTest")
+    testImplementation(libs.kotlin.test)
 
 }
 
 tasks.test {
     useJUnitPlatform()
+    if (providers.gradleProperty("testOnJava8").isPresent) {
+        javaLauncher.set(javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(8))
+        })
+    }
 }
 
 kotlin {
-    compilerOptions.jvmTarget.set(JvmTarget.JVM_1_8)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_1_8)
+        freeCompilerArgs.add("-Xjdk-release=8")
+    }
 }
 
 java {
@@ -71,10 +68,8 @@ java {
     withSourcesJar()
 }
 
-tasks {
-    test {
-        enabled = false
-    }
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(8)
 }
 
 publishing {
@@ -89,14 +84,18 @@ publishing {
             }
 
         }
-        repositories {
-            maven {
-                name = "GitHubPackages"
-                url = uri("https://maven.pkg.github.com/GameModsBR/ktor-swagger-ui")
-                credentials(PasswordCredentials::class) {
-                    username = System.getenv("GITHUB_ACTOR")
-                    password = System.getenv("GITHUB_TOKEN")
-                }
+    }
+    repositories {
+        maven {
+            name = "PolyClubNexus"
+            val snapshot = project.version.toString().endsWith("-SNAPSHOT")
+            val endpoint = if (snapshot) "NEXUS_SNAPSHOT" else "NEXUS_RELEASE"
+            val property = if (snapshot) "gameModsNexusSnapshotUrl" else "gameModsNexusReleaseUrl"
+            val target = System.getenv(endpoint) ?: project.findProperty(property)
+            if (target != null) url = uri(target)
+            credentials {
+                username = System.getenv("NEXUS_USER") ?: project.findProperty("gameModsNexusUser") as String?
+                password = System.getenv("NEXUS_PASSWORD") ?: project.findProperty("gameModsNexusPassword") as String?
             }
         }
     }
