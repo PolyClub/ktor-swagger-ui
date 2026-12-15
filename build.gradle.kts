@@ -71,12 +71,6 @@ java {
     withSourcesJar()
 }
 
-tasks {
-    test {
-        enabled = false
-    }
-}
-
 publishing {
     publications {
         create<MavenPublication>("maven") {
