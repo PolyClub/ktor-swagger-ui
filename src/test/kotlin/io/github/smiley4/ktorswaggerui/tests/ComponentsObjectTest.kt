@@ -38,6 +38,7 @@ class ComponentsObjectTest : StringSpec({
             it.`$ref`.shouldBeNull()
             it.items.shouldNotBeNull()
             it.items.type shouldBe "object"
+            it.items.properties.keys shouldContainExactlyInAnyOrder listOf("name", "counter")
         }
 
         buildExample("Example1", ComponentsTestClass1("test1", true), context).let {
@@ -157,6 +158,7 @@ class ComponentsObjectTest : StringSpec({
             it.`$ref`.shouldBeNull()
             it.items.shouldNotBeNull()
             it.items.type shouldBe "object"
+            it.items.properties.keys shouldContainExactlyInAnyOrder listOf("name", "counter")
         }
 
         buildExample("Example1", ComponentsTestClass1("test1", true), context).let {

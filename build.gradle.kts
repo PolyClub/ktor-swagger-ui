@@ -45,9 +45,6 @@ dependencies {
     val logbackVersion = "1.2.11"
     testImplementation("ch.qos.logback:logback-classic:$logbackVersion")
 
-    val versionMockk = "1.12.7"
-    testImplementation("io.mockk:mockk:$versionMockk")
-
     val versionKotest = "5.4.2"
     testImplementation("io.kotest:kotest-runner-junit5:$versionKotest")
     testImplementation("io.kotest:kotest-assertions-core:$versionKotest")
@@ -59,9 +56,6 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
-    if (providers.gradleProperty("prIntegrationTests").isPresent) {
-        include("**/ApplicationTests.class")
-    }
 }
 
 tasks.withType<KotlinCompile> {

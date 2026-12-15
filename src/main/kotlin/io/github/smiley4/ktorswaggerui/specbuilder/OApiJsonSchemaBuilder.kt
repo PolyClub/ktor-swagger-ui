@@ -42,6 +42,22 @@ class OApiJsonSchemaBuilder {
 
     @OptIn(ExperimentalSerializationApi::class)
     private fun createSchema(descriptor: SerialDescriptor, capturedType: CapturedType, config: SwaggerUIPluginConfig, components: ComponentsContext): Schema<Any> {
+        val unsignedMax = when (descriptor.serialName.removeSuffix("?")) {
+            "kotlin.UByte" -> UByte.MAX_VALUE.toString()
+            "kotlin.UShort" -> UShort.MAX_VALUE.toString()
+            "kotlin.UInt" -> UInt.MAX_VALUE.toString()
+            "kotlin.ULong" -> ULong.MAX_VALUE.toString()
+            else -> null
+        }
+        if (unsignedMax != null) {
+            return Schema<Any>().apply {
+                type = "integer"
+                minimum = 0.toBigDecimal()
+                maximum = unsignedMax.toBigDecimal()
+                nullable = descriptor.isNullable
+                description = descriptor.serialName
+            }
+        }
         if (descriptor.isInline) {
             val elementDescriptor = descriptor.getElementDescriptor(0)
             return build(CapturedType(elementDescriptor.capturedKClass?.starProjectedType, elementDescriptor), components, config)
@@ -87,11 +103,13 @@ class OApiJsonSchemaBuilder {
                 }
                 PrimitiveKind.INT -> {
                     type = "integer"
+                    format = "int32"
                     minimum = Int.MIN_VALUE.toBigDecimal()
                     maximum = Int.MAX_VALUE.toBigDecimal()
                 }
                 PrimitiveKind.LONG -> {
                     type = "integer"
+                    format = "int64"
                     minimum = Long.MIN_VALUE.toBigDecimal()
                     maximum = Long.MAX_VALUE.toBigDecimal()
                 }
@@ -100,8 +118,8 @@ class OApiJsonSchemaBuilder {
                     format = "float"
                 }
                 PrimitiveKind.DOUBLE -> {
-                    type = "double"
-                    format = "float"
+                    type = "number"
+                    format = "double"
                 }
                 SerialKind.ENUM -> {
                     type = "string"
@@ -197,12 +215,7 @@ class OApiJsonSchemaBuilder {
             Schema<Any>().apply {
                 this.type = "array"
                 description = classifier.qualifiedName
-                val component = classifier.typeParameters.single().upperBounds.single()
-                val componentDescriptor = try {
-                    serialDescriptor(component)
-                } catch (_: Exception) { null }
-
-                this.items = createObjectSchema(CapturedType(component, componentDescriptor), config)
+                items = createObjectSchema(type.parameter(0), config)
             }
         } else {
             val enum = (classifier as? KClass<*>)?.java?.takeIf { it.isEnum }

@@ -20,6 +20,8 @@ class ContentObjectTest : StringSpec({
             addMediaType(ContentType.Text.Plain.toString(), MediaType().apply {
                 schema = Schema<Any>().apply {
                     type = "string"
+                    description = "kotlin.String"
+                    nullable = false
                     xml = XML().apply { name = "String" }
                 }
             })
@@ -54,6 +56,8 @@ class ContentObjectTest : StringSpec({
             addMediaType(ContentType.Text.Plain.toString(), MediaType().apply {
                 schema = Schema<Any>().apply {
                     type = "string"
+                    description = "kotlin.String"
+                    nullable = false
                     xml = XML().apply { name = "String" }
                 }
                 examples = mapOf(
@@ -94,9 +98,9 @@ class ContentObjectTest : StringSpec({
             mediaType(ContentType.Image.JPEG)
         }
         content shouldBeContent {
-            addMediaType(ContentType.Image.SVG.toString(), MediaType())
-            addMediaType(ContentType.Image.PNG.toString(), MediaType())
-            addMediaType(ContentType.Image.JPEG.toString(), MediaType())
+            listOf(ContentType.Image.SVG, ContentType.Image.PNG, ContentType.Image.JPEG).forEach {
+                addMediaType(it.toString(), MediaType().schema(BinarySchema()))
+            }
         }
     }
 
