@@ -1,8 +1,8 @@
 import org.gradle.api.JavaVersion
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin("jvm") version "1.7.21"
+    alias(libs.plugins.kotlin.jvm)
     `maven-publish`
 }
 
@@ -60,8 +60,8 @@ tasks.test {
     useJUnitPlatform()
 }
 
-tasks.withType<KotlinCompile> {
-    kotlinOptions.jvmTarget = "1.8"
+kotlin {
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_1_8)
 }
 
 java {
