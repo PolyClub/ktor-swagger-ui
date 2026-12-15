@@ -58,6 +58,9 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    if (providers.gradleProperty("prIntegrationTests").isPresent) {
+        include("**/ApplicationTests.class")
+    }
 }
 
 tasks.withType<KotlinCompile> {
@@ -69,12 +72,6 @@ java {
     targetCompatibility = JavaVersion.VERSION_1_8
     withJavadocJar()
     withSourcesJar()
-}
-
-tasks {
-    test {
-        enabled = false
-    }
 }
 
 publishing {
