@@ -98,6 +98,27 @@ class RequestBodyObjectTest : StringSpec({
         body.content.keys shouldContainExactly listOf("multipart/form-data")
     }
 
+    "multipart part with a custom schema is part of the schema" {
+        // Arrange
+        val config = SwaggerUIPluginConfig().apply {
+            schemas { json("meta-schema") { """{ "type": "object" }""" } }
+        }
+        val request = OpenApiRequest().apply {
+            multipartBody {
+                part<String>("title")
+                part("meta", "meta-schema")
+            }
+        }
+
+        // Act
+        val body = build(request, config)
+
+        // Assert
+        val properties = body.content["multipart/form-data"]!!.schema.properties
+        properties.keys.toList() shouldContainExactly listOf("title", "meta")
+        properties["meta"]!!.type shouldBe "object"
+    }
+
 }) {
 
     companion object {
