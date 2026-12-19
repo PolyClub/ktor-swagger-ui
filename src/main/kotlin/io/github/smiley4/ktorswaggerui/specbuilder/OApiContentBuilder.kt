@@ -66,7 +66,7 @@ class OApiContentBuilder {
             properties = mutableMapOf<String?, Schema<*>?>().also { props ->
                 body.getParts().forEach { part ->
                     if (part.customSchemaId != null) {
-                        buildSchemaFromCustom(part.customSchemaId!!, components, config.getCustomSchemas())
+                        props[part.name] = buildSchemaFromCustom(part.customSchemaId!!, components, config.getCustomSchemas())
                     } else {
                         props[part.name] = buildSchemaFromType(part.type, components, config)
                     }

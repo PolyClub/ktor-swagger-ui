@@ -30,7 +30,7 @@ class OApiParametersBuilder {
                 required = parameter.required
                 deprecated = parameter.deprecated
                 allowEmptyValue = parameter.allowEmptyValue
-                example = parameter.explode
+                explode = parameter.explode
                 allowReserved = parameter.allowReserved
             }
         }
