@@ -101,6 +101,18 @@ class ParametersObjectTest : StringSpec({
         parameter.allowReserved shouldBe true
     }
 
+    "maps the explode flag" {
+        // Arrange
+        val request = OpenApiRequest().apply { queryParameter<List<String>>("ids") { explode = true } }
+
+        // Act
+        val parameter = build(request).single()
+
+        // Assert
+        parameter.explode shouldBe true
+        parameter.example.shouldBeNull()
+    }
+
     "marks a catch-all path parameter with the path format" {
         // Arrange
         val request = OpenApiRequest().apply { pathParameter<String>("...") }
