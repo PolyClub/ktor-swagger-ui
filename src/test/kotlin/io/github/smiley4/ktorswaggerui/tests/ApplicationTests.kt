@@ -55,8 +55,11 @@ class ApplicationTests {
 
 
     @Test
-    fun testDefaultSwaggerUi() = testApplication {
+    fun `Swagger UI is served at the default route`() = testApplication {
+        // Arrange
         setupTestApplication {}
+
+        // Act / Assert
         client.get("/hello").bodyAsText() shouldBe "Hello Test"
         client.get("/").status shouldBe HttpStatusCode.NotFound
         client.get("/swagger-ui").let {
@@ -72,12 +75,15 @@ class ApplicationTests {
     }
 
     @Test
-    fun testSwaggerUiForwardRoot() = testApplication {
+    fun `forwardRoot sends the root to Swagger UI`() = testApplication {
+        // Arrange
         setupTestApplication {
             swagger {
                 forwardRoot = true
             }
         }
+
+        // Act / Assert
         client.get("/hello").bodyAsText() shouldBe "Hello Test"
         client.get("/").let {
             it.status shouldBe HttpStatusCode.OK
@@ -97,12 +103,15 @@ class ApplicationTests {
     }
 
     @Test
-    fun testSwaggerUiProtected() = testApplication {
+    fun `Swagger UI can require authentication`() = testApplication {
+        // Arrange
         setupTestApplication {
             swagger {
                 authentication = "my-auth"
             }
         }
+
+        // Act / Assert
         client.get("/hello").bodyAsText() shouldBe "Hello Test"
         client.get("/").status shouldBe HttpStatusCode.NotFound
         client.get("/swagger-ui").status shouldBe HttpStatusCode.Unauthorized
@@ -110,13 +119,16 @@ class ApplicationTests {
     }
 
     @Test
-    fun testSwaggerUiProtectedAndForwardRoot() = testApplication {
+    fun `forwardRoot also requires authentication`() = testApplication {
+        // Arrange
         setupTestApplication {
             swagger {
                 authentication = "my-auth"
                 forwardRoot = true
             }
         }
+
+        // Act / Assert
         client.get("/hello").bodyAsText() shouldBe "Hello Test"
         client.get("/").status shouldBe HttpStatusCode.Unauthorized
         client.get("/swagger-ui").status shouldBe HttpStatusCode.Unauthorized
@@ -125,12 +137,15 @@ class ApplicationTests {
 
 
     @Test
-    fun testSwaggerUiCustomRoute() = testApplication {
+    fun `Swagger UI can use a custom route`() = testApplication {
+        // Arrange
         setupTestApplication {
             swagger {
                 swaggerUrl = "test-swagger"
             }
         }
+
+        // Act / Assert
         client.get("/hello").bodyAsText() shouldBe "Hello Test"
         client.get("/swagger-ui").status shouldBe HttpStatusCode.NotFound
         client.get("/swagger-ui/api.json").status shouldBe HttpStatusCode.NotFound
@@ -147,13 +162,16 @@ class ApplicationTests {
     }
 
     @Test
-    fun testSwaggerUiCustomRouteProtected() = testApplication {
+    fun `custom route can require authentication`() = testApplication {
+        // Arrange
         setupTestApplication {
             swagger {
                 authentication = "my-auth"
                 swaggerUrl = "test-swagger"
             }
         }
+
+        // Act / Assert
         client.get("/hello").bodyAsText() shouldBe "Hello Test"
         client.get("/swagger-ui").status shouldBe HttpStatusCode.NotFound
         client.get("/swagger-ui/api.json").status shouldBe HttpStatusCode.NotFound
