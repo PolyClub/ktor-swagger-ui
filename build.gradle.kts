@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.github.GameModsBR"
-version = "develop-SNAPSHOT"
+version = "1.2.0-polyclub.1"
 
 repositories {
     maven("https://maven-central.storage-download.googleapis.com/maven2/")
